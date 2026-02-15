@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Admin Dashboard</title>
+    <style>
+        :root{--bg:#f7f8fb;--card:#ffffff;--muted:#6b7280;--accent:#4f46e5}
+        *{box-sizing:border-box}
+        body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin:0; background:var(--bg); color:#111}
+        header{background:linear-gradient(90deg,#eef2ff,transparent); padding:20px; border-bottom:1px solid rgba(0,0,0,0.04); display:flex; justify-content:space-between; align-items:center;}
+        .header-left h1{margin:0;font-size:20px}
+        .header-right{display:flex;gap:12px;align-items:center}
+        .user-badge{background:var(--card);padding:8px 12px;border-radius:8px;font-size:13px;color:var(--muted)}
+        .logout-btn{background:transparent;border:1px solid rgba(0,0,0,0.06);padding:8px 12px;border-radius:8px;cursor:pointer;font-size:13px}
+        .container{max-width:1200px;margin:20px auto;padding:0 20px}
+        .tabs-nav{display:flex;gap:8px;margin-bottom:20px;border-bottom:1px solid #e6eef8}
+        .tab-btn{padding:12px 16px;border:none;background:transparent;cursor:pointer;font-weight:600;color:var(--muted);font-size:14px;border-bottom:2px solid transparent}
+        .tab-btn.active{color:var(--accent);border-bottom-color:var(--accent)}
+        .tab-content{display:none}
+        .tab-content.active{display:block}
+        h2{margin:0 0 16px 0;font-size:16px}
+        .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 6px 18px rgba(16,24,40,0.06); margin-bottom:20px}
+        .grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+        .form-row{display:flex;flex-direction:column;gap:8px;margin-bottom:12px}
+        label{font-size:13px;color:var(--muted);font-weight:600}
+        input{padding:10px;border:1px solid #e6eef8;border-radius:8px;font-size:14px}
+        button.btn{background:var(--accent);color:#fff;border:0;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
+        button.btn:hover{background:#4338ca}
+        table{width:100%;border-collapse:collapse}
+        th,td{padding:12px 8px;text-align:left;border-bottom:1px solid #f1f5f9;font-size:13px}
+        th{color:var(--muted);font-weight:600}
+        .status{padding:4px 8px;border-radius:4px;font-weight:600;font-size:11px;display:inline-block}
+        .status.pending{background:#fff7ed;color:#92400e}
+        .status.approved{background:#ecfdf5;color:#166534}
+        .status.rejected{background:#fff1f2;color:#9f1239}
+        .action-btn{margin:2px;padding:6px 10px;font-size:11px;cursor:pointer;border-radius:4px;border:none;background:#e5e7eb;color:#111}
+        .msg{padding:8px 12px;border-radius:6px;font-size:13px;margin:8px 0}
+        .success{background:#ecfdf5;color:#166534}
+        .error{background:#fef2f2;color:#9f1239}
+        @media(max-width:1000px){.grid{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <h1>👨‍💼 Admin Dashboard</h1>
+        </div>
+        <div class="header-right">
+            <div class="user-badge" id="adminBadge">Admin</div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- TAB NAVIGATION -->
+        <div class="tabs-nav">
+            <button class="tab-btn active" onclick="switchTab('bookings')">📋 Booking</button>
+            <button class="tab-btn" onclick="switchTab('dosens')">👨‍🏫 Dosen</button>
+            <button class="tab-btn" onclick="switchTab('mahasiswas')">👨‍🎓 Mahasiswa</button>
+        </div>
+
+        <!-- TAB 1: BOOKINGS -->
+        <div id="bookings" class="tab-content active">
+            <div class="card">
+                <h2>Daftar Booking Ruangan</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Peminjam</th>
+                            <th>Room</th>
+                            <th>Keperluan</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingTable"></tbody>
+                </table>
+                <div id="bookingEmpty" style="text-align:center;color:var(--muted);padding:20px;display:none">Belum ada booking</div>
+            </div>
+        </div>
+
+        <!-- TAB 2: DOSEN MANAGEMENT -->
+        <div id="dosens" class="tab-content">
+            <div class="grid">
+                <!-- Form Buat Dosen -->
+                <div class="card">
+                    <h2>Buat Akun Dosen</h2>
+                    <div class="form-row">
+                        <label>Nama Dosen</label>
+                        <input id="dosenName" type="text" placeholder="Nama lengkap">
+                    </div>
+                    <div class="form-row">
+                        <label>Email</label>
+                        <input id="dosenEmail" type="email" placeholder="dosen@kampus.ac.id">
+                    </div>
+                    <div class="form-row">
+                        <label>Password</label>
+                        <input id="dosenPassword" type="password" placeholder="Password (biarkan kosong untuk auto-generate)">
+                    </div>
+                    <button class="btn" onclick="createDosen()">Buat Akun Dosen</button>
+                    <div id="dosenMsg"></div>
+                </div>
+
+                <!-- Daftar Dosen -->
+                <div class="card">
+                    <h2>Daftar Dosen</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nama</th>
+                                <th>Email</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dosenTable"></tbody>
+                    </table>
+                    <div id="dosenEmpty" style="text-align:center;color:var(--muted);padding:20px;display:none">Belum ada dosen</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: MAHASISWA MANAGEMENT -->
+        <div id="mahasiswas" class="tab-content">
+            <div class="grid">
+                <!-- Form Buat Mahasiswa -->
+                <div class="card">
+                    <h2>Buat Akun Mahasiswa</h2>
+                    <div class="form-row">
+                        <label>Nama Mahasiswa</label>
+                        <input id="mahasiswaName" type="text" placeholder="Nama lengkap">
+                    </div>
+                    <div class="form-row">
+                        <label>Email</label>
+                        <input id="mahasiswaEmail" type="email" placeholder="mahasiswa@kampus.ac.id">
+                    </div>
+                    <div class="form-row">
+                        <label>Password</label>
+                        <input id="mahasiswaPassword" type="password" placeholder="Password (biarkan kosong untuk auto-generate)">
+                    </div>
+                    <button class="btn" onclick="createMahasiswa()">Buat Akun Mahasiswa</button>
+                    <div id="mahasiswaMsg"></div>
+                </div>
+
+                <!-- Daftar Mahasiswa -->
+                <div class="card">
+                    <h2>Daftar Mahasiswa</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nama</th>
+                                <th>Email</th>
+                                <th>Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="mahasiswaTable"></tbody>
+                    </table>
+                    <div id="mahasiswaEmpty" style="text-align:center;color:var(--muted);padding:20px;display:none">Belum ada mahasiswa</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="admin-dashboard.js"></script>
+</body>
+</html>

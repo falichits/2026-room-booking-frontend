@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Mahasiswa Dashboard - Room Booking</title>
+    <style>
+        :root{--bg:#f7f8fb;--card:#ffffff;--muted:#6b7280;--accent:#4f46e5}
+        *{box-sizing:border-box}
+        body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin:0; background:var(--bg); color:#111}
+        header{background:linear-gradient(90deg,#dbeafe,transparent); padding:20px; border-bottom:1px solid rgba(0,0,0,0.04); display:flex; justify-content:space-between; align-items:center;}
+        .header-left h1{margin:0;font-size:20px}
+        .header-right{display:flex;gap:12px;align-items:center}
+        .user-badge{background:var(--card);padding:8px 12px;border-radius:8px;font-size:13px;color:var(--muted)}
+        .logout-btn{background:transparent;border:1px solid rgba(0,0,0,0.06);padding:8px 12px;border-radius:8px;cursor:pointer;font-size:13px}
+        .container{max-width:980px;margin:20px auto;padding:0 20px}
+        h2{margin:0;font-size:16px}
+        .top{display:flex;gap:12px;align-items:center;justify-content:space-between;margin:18px 0}
+        .controls{display:flex;gap:8px;align-items:center}
+        button.btn{background:var(--accent);color:#fff;border:0;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
+        button.btn:hover{background:#4338ca}
+        button.ghost{background:transparent;border:1px solid rgba(0,0,0,0.06);padding:8px 12px;border-radius:8px;cursor:pointer;font-size:13px}
+        .grid{display:grid;grid-template-columns:1fr 340px;gap:20px}
+        .card{background:var(--card);border-radius:12px;padding:16px;box-shadow:0 6px 18px rgba(16,24,40,0.06)}
+        table{width:100%;border-collapse:collapse}
+        th,td{padding:12px 8px;text-align:left;border-bottom:1px solid #f1f5f9;font-size:13px}
+        th{color:var(--muted);font-weight:600}
+        .status{padding:4px 8px;border-radius:4px;font-weight:600;font-size:11px;display:inline-block}
+        .status.pending{background:#fff7ed;color:#92400e}
+        .status.approved{background:#ecfdf5;color:#166534}
+        .status.rejected{background:#fff1f2;color:#9f1239}
+        .form-row{display:flex;flex-direction:column;gap:8px}
+        input,textarea{padding:10px;border:1px solid #e6eef8;border-radius:8px;font-size:13px}
+        label{font-size:13px;color:var(--muted);font-weight:600}
+        .empty{padding:28px;text-align:center;color:var(--muted);font-size:13px}
+        .delete-btn{background:#fff1f2;color:#9f1239;border:0;padding:6px 8px;border-radius:4px;font-size:11px;cursor:pointer}
+        .delete-btn:hover{background:#ffe4e6}
+        @media(max-width:880px){.grid{grid-template-columns:1fr;}}
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <h1>👨‍🎓 Dashboard Mahasiswa</h1>
+        </div>
+        <div class="header-right">
+            <div class="user-badge" id="mahasiswaBadge">Mahasiswa</div>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="tabs-nav" style="display:flex;gap:8px;margin-bottom:20px;border-bottom:1px solid #e6eef8">
+            <button class="tab-btn active" onclick="switchTab('myBookings')" style="padding:12px 16px;border:none;background:transparent;cursor:pointer;font-weight:600;color:var(--muted);font-size:14px;border-bottom:2px solid transparent">📋 Booking Saya</button>
+            <button class="tab-btn" onclick="switchTab('bookedRooms')" style="padding:12px 16px;border:none;background:transparent;cursor:pointer;font-weight:600;color:var(--muted);font-size:14px;border-bottom:2px solid transparent">📌 Ruangan Dibooking</button>
+        </div>
+
+        <div id="myBookings" style="display:block">
+            <div class="top">
+                <div>
+                    <h2>Booking Saya</h2>
+                    <div style="color:var(--muted);font-size:13px">Lihat status booking dan kelola permintaan ruangan Anda</div>
+                </div>
+                <div class="controls">
+                    <button class="ghost" onclick="loadUserBookings()">Refresh</button>
+                </div>
+            </div>
+
+        <div class="grid">
+            <section class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Room</th>
+                            <th>Keperluan</th>
+                            <th style="width:110px">Status</th>
+                            <th style="width:90px">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingTable"></tbody>
+                </table>
+                <div id="emptyState" class="empty" style="display:none">Belum ada booking. Ajukan dari form di kanan.</div>
+            </section>
+
+            <aside class="card">
+                <div style="margin-bottom:10px">
+                    <strong>Ajukan Booking</strong>
+                </div>
+                <div class="form-row">
+                    <div>
+                        <label>Room ID</label>
+                        <input id="userRoomId" type="number" placeholder="Contoh: 101">
+                    </div>
+                    <div>
+                        <label>Keperluan</label>
+                        <textarea id="userKeperluan" placeholder="Jelaskan keperluan" style="min-height:60px" rows="3"></textarea>
+                    </div>
+                    <div>
+                        <label>Tanggal Mulai</label>
+                        <input id="userTglMulai" type="datetime-local">
+                    </div>
+                    <div>
+                        <label>Tanggal Selesai</label>
+                        <input id="userTglSelesai" type="datetime-local">
+                    </div>
+                    <div style="display:flex;gap:8px">
+                        <button class="btn" onclick="ajukanBooking()" style="flex:1">Ajukan</button>
+                        <button class="ghost" onclick="clearUserForm()" style="flex:1">Bersihkan</button>
+                    </div>
+                </div>
+            </aside>
+            </div>
+        </div>
+
+        <!-- TAB 2: BOOKED ROOMS -->
+        <div id="bookedRooms" style="display:none">
+            <div class="top">
+                <div>
+                    <h2>Ruangan yang Sudah Dibooking</h2>
+                    <div style="color:var(--muted);font-size:13px">Lihat ruangan mana saja yang sudah di-booking oleh pengguna lain</div>
+                </div>
+                <div class="controls">
+                    <button class="ghost" onclick="loadBookedRooms()">Refresh</button>
+                </div>
+            </div>
+            <section class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Room ID</th>
+                            <th>Peminjam</th>
+                            <th>Keperluan</th>
+                            <th>Status</th>
+                            <th style="width:140px">Tanggal Mulai</th>
+                            <th style="width:140px">Tanggal Selesai</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookedRoomsTable"></tbody>
+                </table>
+                <div id="bookedRoomsEmpty" class="empty" style="display:none">Tidak ada ruangan yang di-booking</div>
+            </section>
+        </div>
+    </main>
+
+    <script src="mahasiswa-dashboard.js"></script>
+</body>
+</html>

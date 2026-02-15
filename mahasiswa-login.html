@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Mahasiswa Login - Room Booking</title>
+    <style>
+        :root{--bg:#f7f8fb;--card:#ffffff;--muted:#6b7280;--accent:#4f46e5;--danger:#dc2626}
+        *{box-sizing:border-box}
+        body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin:0; background:var(--bg); color:#111; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px}
+        .auth-container{width:100%;max-width:420px}
+        .card{background:var(--card);border-radius:12px;padding:32px;box-shadow:0 12px 24px rgba(16,24,40,0.12)}
+        h1{margin:0 0 8px 0;font-size:24px;text-align:center}
+        .subtitle{text-align:center;color:var(--muted);margin:0 0 28px 0;font-size:14px}
+        .form-row{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+        label{font-size:13px;color:var(--muted);font-weight:600}
+        input{padding:10px;border:1px solid #e6eef8;border-radius:8px;font-size:14px;width:100%}
+        input:focus{outline:none;border-color:var(--accent);background:#f9fafb}
+        button.btn{background:var(--accent);color:#fff;border:0;padding:10px 14px;border-radius:8px;cursor:pointer;font-weight:600;width:100%;font-size:14px}
+        button.btn:hover{background:#4338ca}
+        .error{color:var(--danger);font-size:13px;margin-top:8px;padding:8px 12px;background:#fef2f2;border-radius:6px;display:none}
+        .success{color:#166534;font-size:13px;margin-top:8px;padding:8px 12px;background:#ecfdf5;border-radius:6px;display:none}
+        .back-btn{display:inline-block;margin-top:16px;color:var(--accent);text-decoration:none;font-size:13px;font-weight:600}
+        .back-btn:hover{text-decoration:underline}
+        .info{background:#eff6ff;color:#1e40af;padding:12px;border-radius:6px;margin-bottom:20px;font-size:12px;line-height:1.5}
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="card">
+            <h1>👨‍🎓 Login Mahasiswa</h1>
+            <p class="subtitle">Selamat datang di Room Booking</p>
+
+            <div class="info">
+                ℹ️ Akun Anda telah dibuat oleh Admin. Gunakan email dan password yang diberikan untuk login.
+            </div>
+
+            <div class="form-row">
+                <label>Email</label>
+                <input id="loginEmail" type="email" placeholder="email@kampus.ac.id">
+            </div>
+            <div class="form-row">
+                <label>Password</label>
+                <input id="loginPassword" type="password" placeholder="Masukkan password">
+            </div>
+            <button class="btn" onclick="handleMahasiswaLogin()">Login</button>
+            <div id="loginError" class="error"></div>
+            <div id="loginSuccess" class="success"></div>
+
+            <a href="user-type-select.html" class="back-btn">← Kembali</a>
+        </div>
+    </div>
+
+    <script src="mahasiswa-login.js"></script>
+</body>
+</html>

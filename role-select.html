@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Pilih Role - Room Booking</title>
+    <style>
+        :root{--bg:#f7f8fb;--card:#ffffff;--muted:#6b7280;--accent:#4f46e5}
+        *{box-sizing:border-box}
+        body{font-family:Inter, ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; margin:0; background:var(--bg); color:#111; display:flex; align-items:center; justify-content:center; min-height:100vh; padding:20px}
+        .role-container{width:100%;max-width:600px}
+        .role-header{text-align:center;margin-bottom:32px}
+        h1{margin:0;font-size:24px}
+        .subtitle{color:var(--muted);margin:8px 0 0 0;font-size:14px}
+        .roles-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+        .role-card{background:var(--card);border-radius:12px;padding:32px;text-align:center;box-shadow:0 6px 18px rgba(16,24,40,0.06);cursor:pointer;transition:all 0.2s}
+        .role-card:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(16,24,40,0.12)}
+        .role-icon{font-size:48px;margin-bottom:16px}
+        .role-card h2{margin:0 0 8px 0;font-size:18px}
+        .role-card p{margin:0 0 16px 0;color:var(--muted);font-size:13px}
+        .role-btn{background:var(--accent);color:#fff;border:0;padding:10px 24px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
+        .role-btn:hover{background:#4338ca}
+        .user-info{position:absolute;top:20px;right:20px;font-size:13px;color:var(--muted)}
+        .logout-btn{background:transparent;border:1px solid rgba(0,0,0,0.06);padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12px}
+        @media(max-width:600px){.roles-grid{grid-template-columns:1fr}}
+    </style>
+</head>
+<body>
+    <div class="user-info">
+        <span id="userName"></span>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+
+    <div class="role-container">
+        <div class="role-header">
+            <h1>Pilih Role Anda</h1>
+            <p class="subtitle">Lanjutkan sebagai Admin atau User</p>
+        </div>
+
+        <div class="roles-grid">
+            <!-- ADMIN ROLE -->
+            <div class="role-card" onclick="selectRole('admin')">
+                <div class="role-icon">👨‍💼</div>
+                <h2>Admin</h2>
+                <p>Kelola booking, validasi permintaan, dan pantau status</p>
+                <button class="role-btn">Lanjut sebagai Admin</button>
+            </div>
+
+            <!-- USER ROLE -->
+            <div class="role-card" onclick="selectRole('user')">
+                <div class="role-icon">👤</div>
+                <h2>User</h2>
+                <p>Ajukan permintaan booking dan lihat status booking</p>
+                <button class="role-btn">Lanjut sebagai User</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="role-select.js"></script>
+</body>
+</html>
